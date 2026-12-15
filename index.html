@@ -268,6 +268,9 @@ html.giftmode{scroll-snap-type:y proximity}
 #sIntro.boom .ifor,#sIntro.boom .ihint{opacity:0}
 .iafter{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;font:italic 400 clamp(24px,3vw,32px)/1.2 "Cormorant Garamond",serif;color:#e8c9a5;opacity:0;pointer-events:none;transition:opacity .6s ease 1.2s}
 #sIntro.boom .iafter{opacity:1}
+.iload{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;font:italic 400 clamp(24px,3vw,32px)/1.2 "Cormorant Garamond",serif;color:#e8c9a5;display:none;animation:soft 1.2s ease-in-out infinite alternate}
+#sIntro.loading .iload{display:block}
+#sIntro.loading .press,#sIntro.loading .ihint,#sIntro.loading .ifor{visibility:hidden}
 .ifor{font:italic 400 clamp(26px,3.4vw,36px)/1.2 "Cormorant Garamond",serif;color:#e8c9a5;margin:0}
 .ifor b{font-weight:500;color:#f8e6c9}
 .press{position:relative;width:clamp(176px,46vw,236px);aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(232,201,165,.75);background:radial-gradient(circle at 34% 28%,#b4415c,#7d2b40 48%,#45121f);color:#fbefe2;font:italic 500 clamp(28px,3.4vw,34px)/1.1 "Cormorant Garamond",serif;box-shadow:0 0 0 10px rgba(232,201,165,.07),0 0 70px rgba(255,160,110,.35),inset 0 2px 0 rgba(255,255,255,.25),inset 0 -12px 26px rgba(0,0,0,.35);animation:breathe 2.8s ease-in-out infinite;cursor:pointer}
@@ -440,6 +443,7 @@ html.giftmode{scroll-snap-type:y proximity}
         <button class="press" id="press">Нажми меня</button>
         <p class="ihint">Включи звук ♪</p>
         <p class="iafter">Сюрприз уже ждёт ниже</p>
+        <p class="iload">Загружаем сюрприз…</p>
       </div>
     </div>
   </section>
@@ -506,6 +510,7 @@ html.giftmode{scroll-snap-type:y proximity}
     </section>
   </div>
   <button class="cue" id="cue" aria-label="Следующий слайд">Листай<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+</div>
 
 <div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="modal">
@@ -1074,7 +1079,7 @@ function drawLights(){
   sv.innerHTML=`<path d="M0 ${y0} Q${W/2} ${2*ym-y0} ${W} ${y0}" fill="none" stroke="#4a3328" stroke-width="2"/>`+b;
 }
 function showIntro(){
-  buildIntro();$('#sIntro').classList.remove('boom');introBusy=false;
+  buildIntro();$('#sIntro').classList.remove('boom','loading');introBusy=false;
   $('#iName').textContent=st.n.trim()||'тебя';
   requestAnimationFrame(drawLights);
 }
@@ -1150,7 +1155,7 @@ const Q=new URLSearchParams(location.search),gid=Q.get('g')||'';
 const h=(Q.get('w')||location.hash.slice(1)||'').toLowerCase().replace(/[^a-z2-7]/g,'');
 const broken=()=>{go('home');toast('Ссылка повреждена. Попросите отправить её ещё раз.')};
 if(/^[\w\/.-]{1,120}$/.test(gid)&&CLOUD){
-  partner=true;$('#wTitle').textContent='Загружаем сюрприз…';go('wish');
+  partner=true;$('#sIntro').classList.add('loading');$('#wTitle').textContent='Загружаем сюрприз…';go('wish');buildIntro();requestAnimationFrame(drawLights);
   fetch('https://res.cloudinary.com/'+CLOUD+'/raw/upload/'+gid).then(r=>r.ok?r.text():Promise.reject()).then(t=>{t=t.trim().toLowerCase();if(!/^w[zp][a-z2-7]{8,}$/.test(t))throw 0;return dec(t)}).then(load).catch(broken);
 }
 else if(/^w[zp][a-z2-7]{8,}$/.test(h))dec(h).then(load).catch(broken);
