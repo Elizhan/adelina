@@ -652,7 +652,7 @@ function go(id,push=true){
   render();
   showMute();
   if(id==='party'){if(st.p.some(x=>x.id)&&CLOUD&&!$('#wall').children.length)startShow();
-    requestAnimationFrame(()=>{fx();$('#sHb').scrollIntoView({behavior:RM()?'auto':'smooth'})});return}
+    requestAnimationFrame(()=>{fx();glide($('#sHb'),2000)});return}
   window.scrollTo({top:0,behavior:'instant'});requestAnimationFrame(fx);
 }
 $('#nav').addEventListener('click',()=>{if(partner&&cur==='photos')go('party');else if(cur==='home')go('cake');else if(BACK[cur])go(BACK[cur]);else if(!partner&&(cur==='wish'||cur==='party'||cur==='photos'))go('share');else go('home')});
@@ -1105,8 +1105,25 @@ $('#press').addEventListener('click',()=>{
   const b=$('#press').getBoundingClientRect();
   $('#sIntro').classList.add('boom');
   setTimeout(()=>burst(b.left+b.width/2,b.top+b.height/2,b.width/2),RM()?0:380);
-  setTimeout(()=>$('#sWish').scrollIntoView({behavior:RM()?'auto':'smooth'}),RM()?0:900);
+  setTimeout(()=>glide($('#sWish'),2200),RM()?0:1000);
 });
+/* slow, eased page turn: the browser's own smooth scroll is too quick and can't be timed; a touch or wheel stops it */
+let glideId=0;
+function glide(el,dur){
+  const de=document.documentElement,y0=scrollY,y1=Math.round(el.getBoundingClientRect().top+scrollY),id=++glideId;
+  if(RM()||Math.abs(y1-y0)<2){scrollTo(0,y1);return}
+  const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2,t0=performance.now();
+  de.style.scrollSnapType='none';de.style.scrollBehavior='auto';
+  const stop=()=>{glideId++};
+  addEventListener('wheel',stop,{once:true,passive:true});addEventListener('touchstart',stop,{once:true,passive:true});
+  const step=now=>{
+    if(id!==glideId){de.style.scrollSnapType='';return}
+    const t=Math.min(1,(now-t0)/dur);scrollTo(0,y0+(y1-y0)*ease(t));
+    if(t<1)requestAnimationFrame(step);
+    else{glideId++;removeEventListener('wheel',stop);removeEventListener('touchstart',stop);setTimeout(()=>{de.style.scrollSnapType=''},80)}
+  };
+  requestAnimationFrame(step);
+}
 /* slides: the one being left stays put, grows and fades while the next slides over it */
 let fxq=0;
 function fx(){
@@ -1124,7 +1141,7 @@ function fx(){
 }
 addEventListener('scroll',()=>{if(!fxq)fxq=requestAnimationFrame(()=>{fxq=0;fx()})},{passive:true});
 addEventListener('resize',()=>{fx();if(!$('#gift').hidden)drawLights()});
-$('#cue').addEventListener('click',()=>{const nx=$$('#gift .slide').filter(s=>s.getClientRects().length).find(s=>s.getBoundingClientRect().top>8);if(nx)nx.scrollIntoView({behavior:RM()?'auto':'smooth'})});
+$('#cue').addEventListener('click',()=>{const nx=$$('#gift .slide').filter(s=>s.getClientRects().length).find(s=>s.getBoundingClientRect().top>8);if(nx)glide(nx,1500)});
 $('#gBack').addEventListener('click',()=>go('share'));
 
 /* ---------- start ---------- */
