@@ -242,7 +242,6 @@ html.giftmode{scroll-snap-type:y proximity}
 #sWish .sin{padding-block:clamp(28px,5vh,60px)}
 .wtext{font:italic 400 clamp(26px,3.2vw,38px)/1.2 "Cormorant Garamond",serif;color:#f3d9a8;margin:22px 0 0;animation:soft 2.4s ease-in-out infinite alternate}
 @keyframes soft{from{opacity:.6}to{opacity:1}}
-#gRest .slide{box-shadow:0 -24px 48px -12px rgba(30,15,10,.28)}
 #sMoments .sin{max-width:none;padding-inline:0}
 #sMoments .moments{margin:0;padding:0;background:none}
 .endt{font:400 clamp(34px,5vw,60px)/1.1 "Cormorant Garamond",serif;margin:6px 0 10px;text-wrap:balance}
@@ -255,8 +254,8 @@ html.giftmode{scroll-snap-type:y proximity}
 @keyframes bob{50%{transform:translateY(3px)}}
 .gback{position:fixed;top:12px;left:12px;z-index:45;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(232,201,165,.4);background:rgba(18,13,11,.6);color:#f3ebe0;font-size:12px}
 /* intro: a festive button that bursts */
-.intro{position:fixed;inset:0;z-index:40;display:grid;place-items:center;overflow:hidden;background:radial-gradient(70% 60% at 50% 50%,#43202b 0%,#22100f 55%,#0d0708 100%);transition:opacity .9s ease .4s}
-.intro.boom{opacity:0;pointer-events:none}
+#sIntro{background:radial-gradient(70% 60% at 50% 50%,#43202b 0%,#22100f 55%,#0d0708 100%)}
+#sIntro .sin{position:relative;max-width:none;align-self:stretch;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:0;overflow:hidden}
 .ibk{position:absolute;inset:0}
 .bo{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(var(--c),.85),rgba(var(--c),0) 70%);transform:translate(-50%,-50%);animation:drift linear infinite}
 @keyframes drift{0%,100%{transform:translate(-50%,-40%)}50%{transform:translate(-44%,-62%)}}
@@ -265,8 +264,10 @@ html.giftmode{scroll-snap-type:y proximity}
 .ilights{position:absolute;left:0;top:0;width:100%;height:120px}
 .ilights .gl{animation:twk 1.3s ease-in-out infinite alternate}
 .ibox{position:relative;display:grid;justify-items:center;gap:24px;padding:0 20px;text-align:center}
-.ibox>p{transition:opacity .25s}
-.intro.boom .ibox>p{opacity:0}
+.ifor,.ihint{transition:opacity .25s}
+#sIntro.boom .ifor,#sIntro.boom .ihint{opacity:0}
+.iafter{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;font:italic 400 clamp(24px,3vw,32px)/1.2 "Cormorant Garamond",serif;color:#e8c9a5;opacity:0;pointer-events:none;transition:opacity .6s ease 1.2s}
+#sIntro.boom .iafter{opacity:1}
 .ifor{font:italic 400 clamp(26px,3.4vw,36px)/1.2 "Cormorant Garamond",serif;color:#e8c9a5;margin:0}
 .ifor b{font-weight:500;color:#f8e6c9}
 .press{position:relative;width:clamp(176px,46vw,236px);aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(232,201,165,.75);background:radial-gradient(circle at 34% 28%,#b4415c,#7d2b40 48%,#45121f);color:#fbefe2;font:italic 500 clamp(28px,3.4vw,34px)/1.1 "Cormorant Garamond",serif;box-shadow:0 0 0 10px rgba(232,201,165,.07),0 0 70px rgba(255,160,110,.35),inset 0 2px 0 rgba(255,255,255,.25),inset 0 -12px 26px rgba(0,0,0,.35);animation:breathe 2.8s ease-in-out infinite;cursor:pointer}
@@ -276,8 +277,8 @@ html.giftmode{scroll-snap-type:y proximity}
 .press:focus-visible{outline:2px solid #e8c9a5;outline-offset:8px}
 @keyframes breathe{50%{transform:scale(1.045)}}
 @keyframes ripple{from{transform:scale(1);opacity:.8}to{transform:scale(1.75);opacity:0}}
-.intro.boom .press{animation:pop .5s cubic-bezier(.5,0,.75,0) forwards}
-.intro.boom .press::before,.intro.boom .press::after{display:none}
+#sIntro.boom .press{animation:pop .5s cubic-bezier(.5,0,.75,0) forwards;pointer-events:none}
+#sIntro.boom .press::before,#sIntro.boom .press::after{display:none}
 @keyframes pop{0%{transform:scale(1)}75%{transform:scale(1.75);opacity:1;filter:brightness(1.35)}100%{transform:scale(2.3);opacity:0;filter:brightness(2)}}
 .ihint{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#b6a796;margin:0}
 .burst{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
@@ -430,6 +431,18 @@ html.giftmode{scroll-snap-type:y proximity}
 
 <div id="gift" hidden>
   <button class="gback" id="gBack" hidden>← К редактированию</button>
+  <section class="slide" id="sIntro">
+    <div class="sin">
+      <div class="ibk" id="ibk"></div>
+      <svg class="ilights" id="ilights" aria-hidden="true"></svg>
+      <div class="ibox">
+        <p class="ifor">Для <b id="iName">тебя</b></p>
+        <button class="press" id="press">Нажми меня</button>
+        <p class="ihint">Включи звук ♪</p>
+        <p class="iafter">Сюрприз уже ждёт ниже</p>
+      </div>
+    </div>
+  </section>
   <section class="slide dk" id="sWish">
     <div class="sin stage">
       <p class="eyebrow">Только этот момент</p>
@@ -440,7 +453,7 @@ html.giftmode{scroll-snap-type:y proximity}
       <button class="mute" aria-pressed="false">♪ Выключить музыку</button>
     </div>
   </section>
-  <div id="gRest" hidden>
+  <div id="gRest">
     <section class="slide lt" id="sHb">
       <div class="sin party">
         <div class="conf" id="conf"></div>
@@ -493,16 +506,6 @@ html.giftmode{scroll-snap-type:y proximity}
     </section>
   </div>
   <button class="cue" id="cue" aria-label="Следующий слайд">Листай<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
-  <div class="intro" id="intro" hidden>
-    <div class="ibk" id="ibk"></div>
-    <svg class="ilights" id="ilights" aria-hidden="true"></svg>
-    <div class="ibox">
-      <p class="ifor">Для <b id="iName">тебя</b></p>
-      <button class="press" id="press">Нажми меня</button>
-      <p class="ihint">Включи звук ♪</p>
-    </div>
-  </div>
-</div>
 
 <div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="modal">
@@ -648,9 +651,8 @@ function go(id,push=true){
   nav.style.visibility=nav.textContent?'visible':'hidden';
   render();
   showMute();
-  if(id==='party'){$('#gRest').hidden=false;confetti();if(st.p.some(x=>x.id)&&CLOUD)startShow();
+  if(id==='party'){if(st.p.some(x=>x.id)&&CLOUD&&!$('#wall').children.length)startShow();
     requestAnimationFrame(()=>{fx();$('#sHb').scrollIntoView({behavior:RM()?'auto':'smooth'})});return}
-  if(id==='wish')$('#gRest').hidden=true;
   window.scrollTo({top:0,behavior:'instant'});requestAnimationFrame(fx);
 }
 $('#nav').addEventListener('click',()=>{if(partner&&cur==='photos')go('party');else if(cur==='home')go('cake');else if(BACK[cur])go(BACK[cur]);else if(!partner&&(cur==='wish'||cur==='party'||cur==='photos'))go('share');else go('home')});
@@ -765,8 +767,9 @@ $('#editAgain').addEventListener('click',()=>{close();go('personal')});
 /* ---------- partner ---------- */
 function startWish(){
   if(st.u===4&&ytId(st.s))yt.load(ytId(st.s));else yt.destroy();
-  wishDone=false;stopMic();
+  wishDone=false;micAsked=false;stopMic();
   go('wish');
+  confetti();if(st.p.some(x=>x.id)&&CLOUD)startShow();
   $$('#gift .slide').forEach(s=>s.classList.remove('vis'));
   $('#scene').classList.remove('out');$('#wCake').classList.remove('blown');
   $('#wCake').innerHTML=cake(st.c,st.k,{age:st.a,lit:1,smoke:1,vb:innerWidth<860?'10 30 380 330':'-80 10 560 340'});
@@ -998,7 +1001,7 @@ $('#lb').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;
 $('#keep').addEventListener('click',()=>go('home'));
 
 /* microphone: after the first puff the flames lean and go out over ~2 seconds; a tap on the cake works too */
-let mic=null,wishDone=false;
+let mic=null,wishDone=false,micAsked=false;
 const stopMic=()=>{if(mic){cancelAnimationFrame(mic.raf);mic.stream.getTracks().forEach(t=>t.stop());mic.ctx.close().catch(()=>{});mic=null}$('#wCake').classList.remove('windy')};
 function blowOut(){
   if(wishDone)return;
@@ -1045,7 +1048,7 @@ async function listen(){
     if(!wishDone)hint.textContent='Коснись торта, чтобы задуть свечи';
   }
 }
-$('#scene').addEventListener('click',()=>{if(cur==='wish'&&!wishDone&&$('#intro').hidden&&$('#wCake').innerHTML)blowOut()});
+$('#scene').addEventListener('click',()=>{if(cur==='wish'&&!wishDone&&$('#wCake').innerHTML)blowOut()});
 function confetti(){
   const cols=['#e6b8b5','#d9c3a0','#a9b8a0','#7d2b40','#e9d6c2','#c99a9e'];
   $('#conf').innerHTML=Array.from({length:70},(_,i)=>{const side=i%2?Math.random()*22:78+Math.random()*22;return `<i style="left:${side.toFixed(1)}%;background:${cols[i%cols.length]};animation-duration:${(5+Math.random()*6).toFixed(1)}s;animation-delay:${(-Math.random()*10).toFixed(1)}s;transform:rotate(${Math.random()*180|0}deg);width:${4+Math.random()*5|0}px"></i>`}).join('');
@@ -1071,7 +1074,7 @@ function drawLights(){
   sv.innerHTML=`<path d="M0 ${y0} Q${W/2} ${2*ym-y0} ${W} ${y0}" fill="none" stroke="#4a3328" stroke-width="2"/>`+b;
 }
 function showIntro(){
-  const it=$('#intro');buildIntro();it.classList.remove('boom');it.hidden=false;introBusy=false;
+  buildIntro();$('#sIntro').classList.remove('boom');introBusy=false;
   $('#iName').textContent=st.n.trim()||'тебя';
   requestAnimationFrame(drawLights);
 }
@@ -1095,13 +1098,14 @@ function burst(x,y,r0){
     if(t<1.8)requestAnimationFrame(step);else cv.remove()};
   requestAnimationFrame(step);
 }
+/* the tap unlocks sound; the button bursts, then the page turns to the cake; the mic is asked for only once the cake is on screen */
 $('#press').addEventListener('click',()=>{
   if(introBusy)return;introBusy=true;
-  music.unlock();listen();
-  const it=$('#intro'),b=$('#press').getBoundingClientRect();
-  it.classList.add('boom');
+  music.unlock();
+  const b=$('#press').getBoundingClientRect();
+  $('#sIntro').classList.add('boom');
   setTimeout(()=>burst(b.left+b.width/2,b.top+b.height/2,b.width/2),RM()?0:380);
-  setTimeout(()=>{it.hidden=true;it.classList.remove('boom')},RM()?0:1400);
+  setTimeout(()=>$('#sWish').scrollIntoView({behavior:RM()?'auto':'smooth'}),RM()?0:900);
 });
 /* slides: the one being left stays put, grows and fades while the next slides over it */
 let fxq=0;
@@ -1114,11 +1118,12 @@ function fx(){
       inn.style.transform='translateY('+ov.toFixed(1)+'px) scale('+(1+p*.25).toFixed(3)+')';
       inn.style.opacity=Math.max(0,1-p*1.15).toFixed(3)}
     else{inn.style.transform='';inn.style.opacity=''}
-    if(r.top<vh*.6&&r.bottom>vh*.35)s.classList.add('vis')});
-  $('#cue').classList.toggle('on',!$('#gRest').hidden&&document.documentElement.scrollHeight-scrollY-vh>60);
+    if(r.top<vh*.6&&r.bottom>vh*.35)s.classList.add('vis');
+    if(s.id==='sWish'&&!micAsked&&!wishDone&&cur==='wish'&&Math.abs(r.top)<vh*.15){micAsked=true;setTimeout(()=>{if(!wishDone&&cur==='wish')listen()},500)}});
+  $('#cue').classList.toggle('on',(wishDone||scrollY>$('#sWish').offsetTop+vh*.5)&&document.documentElement.scrollHeight-scrollY-vh>60);
 }
 addEventListener('scroll',()=>{if(!fxq)fxq=requestAnimationFrame(()=>{fxq=0;fx()})},{passive:true});
-addEventListener('resize',()=>{fx();if(!$('#intro').hidden)drawLights()});
+addEventListener('resize',()=>{fx();if(!$('#gift').hidden)drawLights()});
 $('#cue').addEventListener('click',()=>{const nx=$$('#gift .slide').filter(s=>s.getClientRects().length).find(s=>s.getBoundingClientRect().top>8);if(nx)nx.scrollIntoView({behavior:RM()?'auto':'smooth'})});
 $('#gBack').addEventListener('click',()=>go('share'));
 
