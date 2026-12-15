@@ -1120,28 +1120,48 @@ $('#press').addEventListener('click',()=>{
 /* slides: a deck on a fixed stage. Going on, the current slide zooms in and fades
    while the next grows out of its centre (picture in picture); going back reverses it.
    One composited transition per turn, nothing recalculated while scrolling. */
+/* transitions, each one transform + opacity only (smooth on phones).
+   A = leaving page (going forward), B = arriving page; id = resting state with the same functions */
+const FX={
+  zoom:{dur:1700,top:'B',id:'scale(1)',
+    A:{to:'scale(3.4)',op:0,o:'50% 50%',od:.12,ol:.8},B:{from:'scale(.26)',op:0,o:'50% 50%',od:0,ol:.55}},
+  flip:{dur:1500,top:'A',id:'perspective(1600px) rotateY(0deg) scale(1)',
+    A:{to:'perspective(1600px) rotateY(-105deg) scale(1)',op:.5,o:'0% 50%',od:.55,ol:.45},B:{from:'perspective(1600px) rotateY(0deg) scale(.9)',op:.2,o:'50% 50%',od:0,ol:.7}},
+  rise:{dur:1300,top:'B',id:'translateY(0%) scale(1)',
+    A:{to:'translateY(-30%) scale(.92)',op:.15,o:'50% 50%',od:0,ol:1},B:{from:'translateY(100%) scale(1)',op:1,o:'50% 50%',od:0,ol:.01}},
+  cards:{dur:1300,top:'A',id:'translateX(0%) rotate(0deg) scale(1)',
+    A:{to:'translateX(-125%) rotate(-14deg) scale(1)',op:1,o:'50% 120%',od:0,ol:.01},B:{from:'translateX(0%) rotate(0deg) scale(.85)',op:.25,o:'50% 50%',od:.1,ol:.7}},
+  spin:{dur:1600,top:'A',id:'rotate(0deg) scale(1)',
+    A:{to:'rotate(28deg) scale(.35)',op:0,o:'50% 50%',od:.25,ol:.65},B:{from:'rotate(-10deg) scale(1.3)',op:0,o:'50% 50%',od:.15,ol:.7}}
+};
+const ENTER={sWish:'zoom',sHb:'zoom',sLetter:'flip',sInvite:'rise',sMoments:'cards',sEnd:'spin'};
 const deck={el:null,busy:false,
   list(){return $$('#gift .slide').filter(s=>!s.hidden)},
   reset(){$$('#gift .slide').forEach(s=>{s.classList.remove('on','vis');s.style.cssText='';s.scrollTop=0});
     this.el=$('#sIntro');this.el.classList.add('on','vis');this.busy=false;this.cue()},
-  to(b,dir,dur=1600){
+  to(b,dir,dur){
     const a=this.el;if(!b||b===a||this.busy)return;
     this.el=b;
     if(RM()){a.classList.remove('on');b.scrollTop=0;b.classList.add('on','vis');this.arrive(b);return}
     this.busy=true;this.cue();
-    const f=dir>0,E='cubic-bezier(.65,0,.35,1)',BIG=3.4,SMALL=.26;
-    b.style.transition='none';b.style.transform='scale('+(f?SMALL:BIG)+')';b.style.opacity='0';
-    b.style.zIndex=f?3:2;a.style.zIndex=f?2:3;a.style.willChange=b.style.willChange='transform,opacity';
+    /* the effect belongs to the slide being entered; going back replays it in reverse */
+    const f=dir>0,E=FX[ENTER[f?b.id:a.id]]||FX.zoom,D=dur||E.dur,ease='cubic-bezier(.65,0,.35,1)';
+    const rA=f?a:b,rB=f?b:a; // role A: the page that leaves going forward; role B: the page that arrives
+    const sA=f?E.id:E.A.to,eA=f?E.A.to:E.id,oA0=f?1:E.A.op,oA1=f?E.A.op:1;
+    const sB=f?E.B.from:E.id,eB=f?E.id:E.B.from,oB0=f?E.B.op:1,oB1=f?1:E.B.op;
+    const T=(r,len,del)=>`transform ${D}ms ${ease},opacity ${Math.max(1,D*len|0)}ms ease-in-out ${Math.max(0,D*del|0)}ms`;
+    for(const el of [rA,rB]){el.style.transition='none';el.style.willChange='transform,opacity'}
+    rA.style.transformOrigin=E.A.o;rB.style.transformOrigin=E.B.o;
+    rA.style.transform=sA;rA.style.opacity=oA0;rB.style.transform=sB;rB.style.opacity=oB0;
+    const top=E.top==='A'?rA:rB;top.style.zIndex=3;(top===rA?rB:rA).style.zIndex=2;
+    top.style.boxShadow='0 30px 90px rgba(0,0,0,.55),0 0 0 1px rgba(232,201,165,.18)';
     if(f)b.scrollTop=0;
-    (f?b:a).style.boxShadow='0 30px 90px rgba(0,0,0,.55),0 0 0 1px rgba(232,201,165,.18)';
     b.classList.add('on');void b.offsetWidth;
-    if(f){b.style.transition=`transform ${dur}ms ${E},opacity ${dur*.55|0}ms ease-out`;
-          a.style.transition=`transform ${dur}ms ${E},opacity ${dur*.8|0}ms ease-in ${dur*.12|0}ms`;a.style.transform='scale('+BIG+')'}
-    else{b.style.transition=`transform ${dur}ms ${E},opacity ${dur*.7|0}ms ease-out ${dur*.12|0}ms`;
-          a.style.transition=`transform ${dur}ms ${E},opacity ${dur*.55|0}ms ease-in ${dur*.4|0}ms`;a.style.transform='scale('+SMALL+')'}
-    b.style.transform='scale(1)';b.style.opacity='1';a.style.opacity='0';
-    setTimeout(()=>b.classList.add('vis'),dur*.45);
-    setTimeout(()=>{a.classList.remove('on');a.style.cssText='';b.style.cssText='';this.busy=false;this.arrive(b)},dur+60);
+    rA.style.transition=T(rA,E.A.ol,f?E.A.od:1-E.A.od-E.A.ol);
+    rB.style.transition=T(rB,E.B.ol,f?E.B.od:1-E.B.od-E.B.ol);
+    rA.style.transform=eA;rA.style.opacity=oA1;rB.style.transform=eB;rB.style.opacity=oB1;
+    setTimeout(()=>b.classList.add('vis'),D*.45);
+    setTimeout(()=>{a.classList.remove('on');a.style.cssText='';b.style.cssText='';this.busy=false;this.arrive(b)},D+60);
   },
   step(d){
     if(this.busy||$('#gift').hidden||!$('#lb').hidden)return;
