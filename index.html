@@ -481,6 +481,17 @@ html.giftmode,html.giftmode body{overflow:hidden;height:100%}
         </div>
       </div>
     </section>
+    <section class="slide md" id="sMoments">
+      <div class="sin">
+  <div class="moments" id="moments" hidden>
+    <p class="eyebrow">Твои моменты</p>
+    <h2>Несколько тёплых воспоминаний.</h2>
+    <p class="muted">Для тебя, с любовью.</p>
+    <div class="wall" id="wall" aria-label="Фото и видео"></div>
+    <p class="muted" style="font-size:12px;margin-top:10px">Нажми на кадр, чтобы открыть его целиком.</p>
+  </div>
+      </div>
+    </section>
     <section class="slide lt" id="sInvite">
       <div class="sin party">
         <h2 class="endt rv">Отпразднуем вместе</h2>
@@ -491,17 +502,6 @@ html.giftmode,html.giftmode body{overflow:hidden;height:100%}
       <p class="ia" id="iAddr"></p>
       <div class="maps" id="iMaps"></div>
     </div>
-      </div>
-    </section>
-    <section class="slide md" id="sMoments">
-      <div class="sin">
-  <div class="moments" id="moments" hidden>
-    <p class="eyebrow">Твои моменты</p>
-    <h2>Несколько тёплых воспоминаний.</h2>
-    <p class="muted">Для тебя, с любовью.</p>
-    <div class="wall" id="wall" aria-label="Фото и видео"></div>
-    <p class="muted" style="font-size:12px;margin-top:10px">Нажми на кадр, чтобы открыть его целиком.</p>
-  </div>
       </div>
     </section>
     <section class="slide lt" id="sEnd">
@@ -995,11 +995,11 @@ function startShow(){
   wallIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}),{root:w}):null;
   w.querySelectorAll('video').forEach(v=>{if(wallIO)wallIO.observe(v);else{v.src=v.dataset.src;v.play().catch(()=>{})}});
 }
-function showAt(i){const ids=media(),n=ids.length;if(!n)return;si=(i+n)%n;const x=ids[si];
+function showAt(i){const ids=media(),n=ids.length;if(!n)return;clearTimeout(deck.at);si=(i+n)%n;const x=ids[si];
   $('#lbm').innerHTML=isVid(x.id)?`<video src="${vdUrl(x.id,1080)}" poster="${phUrl(x.id,1080)}" playsinline controls autoplay muted loop></video>`:`<img alt="Кадр ${si+1}" src="${phUrl(x.id,1600)}">`;
   $('#sPrev').hidden=$('#sNext').hidden=n<2;$('#lb').hidden=false;
   clearTimeout(stimer);if(n>1&&!isVid(x.id))stimer=setTimeout(()=>showAt(si+1),5000)}
-function closeLb(){clearTimeout(stimer);$('#lb').hidden=true;$('#lbm').innerHTML=''}
+function closeLb(){clearTimeout(stimer);const was=!$('#lb').hidden;$('#lb').hidden=true;$('#lbm').innerHTML='';if(was&&typeof deck!=='undefined')deck.schedule()}
 function stopShow(){closeLb();if(wallIO)wallIO.disconnect();$$('#wall video').forEach(v=>v.pause())}
 $('#wall').addEventListener('click',e=>{const t=e.target.closest('[data-s]');if(t)showAt(+t.dataset.s)});
 $('#sPrev').addEventListener('click',()=>showAt(si-1));
@@ -1166,9 +1166,9 @@ const FX={
     A:{to:'rotate(28deg) scale(.35)',op:0,o:'50% 50%',od:.25,ol:.65},B:{from:'rotate(-10deg) scale(1.3)',op:0,o:'50% 50%',od:.15,ol:.7}}
 };
 const ENTER={sWish:'zoom',sHb:'zoom',sLetter:'flip',sInvite:'rise',sMoments:'cards',sEnd:'spin'};
-const deck={el:null,busy:false,
+const deck={el:null,busy:false,at:0,autoOn:true,
   list(){return $$('#gift .slide').filter(s=>!s.hidden)},
-  reset(){$$('#gift .slide').forEach(s=>{s.classList.remove('on','vis');s.style.cssText='';s.scrollTop=0});
+  reset(){clearTimeout(this.at);this.autoOn=true;$$('#gift .slide').forEach(s=>{s.classList.remove('on','vis');s.style.cssText='';s.scrollTop=0});
     this.el=$('#sIntro');this.el.classList.add('on','vis');this.busy=false;this.cue()},
   to(b,dir,dur){
     const a=this.el;if(!b||b===a||this.busy)return;
@@ -1194,8 +1194,9 @@ const deck={el:null,busy:false,
     setTimeout(()=>b.classList.add('vis'),D*.45);
     setTimeout(()=>{a.classList.remove('on');a.style.cssText='';b.style.cssText='';this.busy=false;this.arrive(b)},D+60);
   },
-  step(d){
+  step(d,auto){
     if(this.busy||$('#gift').hidden||!$('#lb').hidden)return;
+    clearTimeout(this.at);if(!auto)this.autoOn=d>0;
     const s=this.el;
     if(d>0&&s.id==='sIntro'){if(!introBusy)$('#press').click();return}
     if(d>0&&s.id==='sWish'&&!wishDone){const w=$('#wHint');w.animate&&w.animate([{transform:'scale(1)'},{transform:'scale(1.1)'},{transform:'scale(1)'}],{duration:600});return}
@@ -1203,7 +1204,15 @@ const deck={el:null,busy:false,
   },
   arrive(b){
     if(b.id==='sWish'&&!micAsked&&!wishDone&&cur==='wish'){micAsked=true;setTimeout(()=>{if(!wishDone&&cur==='wish')listen()},300)}
-    this.cue();
+    this.cue();this.schedule();
+  },
+  /* after the cake, each slide turns on its own after 3 s (the letter: 3 s after its last line appears) */
+  schedule(){
+    clearTimeout(this.at);
+    const s=this.el;if(!s||!this.autoOn||!wishDone||this.busy)return;
+    const L=this.list(),i=L.indexOf(s);if(i<0||i>=L.length-1||s.id==='sIntro'||s.id==='sWish')return;
+    let wait=3000;if(s.id==='sLetter')wait+=900+$$('#pMsg .ln').length*300;
+    this.at=setTimeout(()=>{if(this.el===s&&cur==='party'&&$('#lb').hidden&&!$('#gift').hidden)this.step(1,true)},wait);
   },
   cue(){const L=this.list(),i=L.indexOf(this.el);$('#cue').classList.toggle('on',!this.busy&&i>0&&i<L.length-1&&(this.el.id!=='sWish'||wishDone))}
 };
@@ -1214,12 +1223,13 @@ $('#gift').addEventListener('wheel',e=>{
   if(!$('#lb').hidden)return;
   const s=deck.el;if(!s)return;
   if(deck.busy||performance.now()<wLock){e.preventDefault();return}
+  deck.schedule();
   const d=e.deltaY>0?1:-1;if(!atEnd(s,d)){wAcc=0;return}
   e.preventDefault();wAcc+=e.deltaY;
   if(Math.abs(wAcc)>50){wAcc=0;wLock=performance.now()+2300;deck.step(d)}
 },{passive:false});
 let ty=0,tEdge={};
-$('#gift').addEventListener('touchstart',e=>{const s=deck.el;ty=e.touches[0].clientY;tEdge={up:atEnd(s,-1),down:atEnd(s,1)}},{passive:true});
+$('#gift').addEventListener('touchstart',e=>{deck.schedule();const s=deck.el;ty=e.touches[0].clientY;tEdge={up:atEnd(s,-1),down:atEnd(s,1)}},{passive:true});
 $('#gift').addEventListener('touchend',e=>{
   if(deck.busy||!$('#lb').hidden)return;
   const dy=ty-e.changedTouches[0].clientY,s=deck.el;if(Math.abs(dy)<50)return;
